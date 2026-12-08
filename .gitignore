@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Segreti
+.env
+*.env
+!.env.example
+
+# Dati generati (log sintetici, export)
+data/generated/
+*.log
+
+#editor
+.vscode/
