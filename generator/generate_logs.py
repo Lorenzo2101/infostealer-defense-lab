@@ -26,6 +26,7 @@ BROWSERS = [
 
 fake = Faker("it_IT")
 
+
 def clean_name(text):
     text = text.lower()
     text = unicodedata.normalize("NFKD", text)
@@ -87,4 +88,3 @@ if __name__ == "__main__":
     print(employee)
     for cred in credentials:
         print(cred)
-        
