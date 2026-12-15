@@ -51,16 +51,28 @@ def make_employee():
     }
 
 
+def choose_password(shared_password):
+    if shared_password is not None and random.random() < 0.5:
+        return shared_password
+    else:
+        return fake.password(length=12)
+
+
 def make_credentials(employee):
     credentials = []
     browser = random.choice(BROWSERS)
+
+    if random.random() < 0.4:
+        shared_password = fake.password(length=12)
+    else:
+        shared_password = None
 
     n_corporate = random.randint(1, 3)
     for url in random.sample(CORPORATE_URLS, n_corporate):
         credentials.append({
             "url": url,
             "username": employee["email"],
-            "password": fake.password(length=12),
+            "password": choose_password(shared_password),
             "application": browser,
         })
 
@@ -74,7 +86,7 @@ def make_credentials(employee):
         credentials.append({
             "url": url,
             "username": username,
-            "password": fake.password(length=12),
+            "password": choose_password(shared_password),
             "application": browser,
         })
 
