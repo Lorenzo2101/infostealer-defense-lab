@@ -1,8 +1,14 @@
 from faker import Faker
+from pathlib import Path
 import unicodedata
 import random
 
 COMPANY_DOMAIN = "acmecorp.example"
+
+VICTIM_COUNTRY = "IT"
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+OUTPUT_DIR = BASE_DIR / "data" / "generated"
 
 CORPORATE_URLS = [
     f"https://vpn.{COMPANY_DOMAIN}/login",
@@ -93,10 +99,30 @@ def make_credentials(employee):
     return credentials
 
 
+def make_log_folder_name(infection_date):
+    hwid = fake.hexify(text="^^^^^^^^", upper=True)
+    date_text = infection_date.strftime("%Y-%m-%dT%H_%M_%S")
+    return f"{VICTIM_COUNTRY}[{hwid}] [{date_text}]"
+
+
+def write_password_file(log_dir, credentials):
+    password_file = log_dir / "passwords.txt"
+    with open(password_file, "w", encoding="utf-8") as f:
+        for cred in credentials:
+            f.write(f"URL: {cred['url']}\n")
+            f.write(f"Username: {cred['username']}\n")
+            f.write(f"Password: {cred['password']}\n")
+            f.write(f"Application: {cred['application']}\n")
+            f.write("======================\n\n")
+
+
 if __name__ == "__main__":
     employee = make_employee()
     credentials = make_credentials(employee)
+    infection_date = fake.date_time_between(start_date="-90d", end_date="now")
 
-    print(employee)
-    for cred in credentials:
-        print(cred)
+    log_dir = OUTPUT_DIR / make_log_folder_name(infection_date)
+    log_dir.mkdir(parents=True, exist_ok=True)
+    write_password_file(log_dir, credentials)
+
+    print(f"Log creato: {log_dir}")
