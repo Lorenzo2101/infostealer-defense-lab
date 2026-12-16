@@ -10,6 +10,14 @@ VICTIM_COUNTRY = "IT"
 BASE_DIR = Path(__file__).resolve().parent.parent
 OUTPUT_DIR = BASE_DIR / "data" / "generated"
 
+PERSONAL_EMAIL_DOMAINS = [
+    "gmail.com",
+    "libero.it",
+    "hotmail.com",
+    "outlook.com",
+    "yahoo.com",
+]
+
 CORPORATE_URLS = [
     f"https://vpn.{COMPANY_DOMAIN}/login",
     f"https://sso.{COMPANY_DOMAIN}/auth",
@@ -50,10 +58,15 @@ def make_employee():
 
     email = f"{clean_first_name}.{clean_last_name}@{COMPANY_DOMAIN}"
 
+    personal_email_domain = random.choice(PERSONAL_EMAIL_DOMAINS)
+    birth_year = random.randint(70, 99)
+    personal_email = f"{clean_first_name}.{clean_last_name}{birth_year}@{personal_email_domain}"
+    
     return {
         "first_name": first_name,
         "last_name": last_name,
         "email": email,
+        "personal_email": personal_email,
     }
 
 
@@ -87,7 +100,7 @@ def make_credentials(employee):
         if random.random() < 0.3:
             username = employee["email"]
         else:
-            username = fake.free_email()
+            username = employee["personal_email"]
 
         credentials.append({
             "url": url,
