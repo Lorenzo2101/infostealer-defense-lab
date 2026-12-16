@@ -10,6 +10,14 @@ VICTIM_COUNTRY = "IT"
 BASE_DIR = Path(__file__).resolve().parent.parent
 OUTPUT_DIR = BASE_DIR / "data" / "generated"
 
+OPERATING_SYSTEMS = [
+    "Windows 10 Pro x64",
+    "Windows 11 Pro x64",
+    "Windows 11 Home x64",
+]
+
+TIME_ZONE = "(UTC+01:00) Amsterdam, Berlino, Berna, Roma, Stoccolma, Vienna"
+
 PERSONAL_EMAIL_DOMAINS = [
     "gmail.com",
     "libero.it",
@@ -61,7 +69,7 @@ def make_employee():
     personal_email_domain = random.choice(PERSONAL_EMAIL_DOMAINS)
     birth_year = random.randint(70, 99)
     personal_email = f"{clean_first_name}.{clean_last_name}{birth_year}@{personal_email_domain}"
-    
+
     return {
         "first_name": first_name,
         "last_name": last_name,
@@ -112,14 +120,27 @@ def make_credentials(employee):
     return credentials
 
 
-def make_log_folder_name(infection_date):
-    hwid = fake.hexify(text="^^^^^^^^", upper=True)
-    date_text = infection_date.strftime("%Y-%m-%dT%H_%M_%S")
-    return f"{VICTIM_COUNTRY}[{hwid}] [{date_text}]"
+def make_machine(employee, infection_date):
+    return {
+        "hwid": fake.hexify(text="^^^^^^^^", upper=True),
+        "computer_name": f"DESKTOP-{fake.hexify(text='^^^^^^^', upper=True)}",
+        "user_name": employee["first_name"],
+        "ip": fake.ipv4_public(),
+        "country": VICTIM_COUNTRY,
+        "os": random.choice(OPERATING_SYSTEMS),
+        "language": "it-IT",
+        "time_zone": TIME_ZONE,
+        "infection_date": infection_date,
+    }
+
+
+def make_log_folder_name(machine):
+    date_text = machine["infection_date"].strftime("%Y-%m-%dT%H_%M_%S")
+    return f"{machine['country']}[{machine['hwid']}] [{date_text}]"
 
 
 def write_password_file(log_dir, credentials):
-    password_file = log_dir / "passwords.txt"
+    password_file = log_dir / "Passwords.txt"
     with open(password_file, "w", encoding="utf-8") as f:
         for cred in credentials:
             f.write(f"URL: {cred['url']}\n")
@@ -129,13 +150,30 @@ def write_password_file(log_dir, credentials):
             f.write("======================\n\n")
 
 
+def write_user_information_file(log_dir, machine):
+    info_file = log_dir / "UserInformation.txt"
+    log_date = machine["infection_date"].strftime("%Y/%m/%d %H:%M:%S")
+    with open(info_file, "w", encoding="utf-8") as f:
+        f.write(f"HWID: {machine['hwid']}\n")
+        f.write(f"Computer Name: {machine['computer_name']}\n")
+        f.write(f"User Name: {machine['user_name']}\n")
+        f.write(f"IP Address: {machine['ip']}\n")
+        f.write(f"Country: {machine['country']}\n")
+        f.write(f"Operating System: {machine['os']}\n")
+        f.write(f"Language: {machine['language']}\n")
+        f.write(f"Time Zone: {machine['time_zone']}\n")
+        f.write(f"Log Date: {log_date}\n")
+
+
 if __name__ == "__main__":
     employee = make_employee()
     credentials = make_credentials(employee)
     infection_date = fake.date_time_between(start_date="-90d", end_date="now")
+    machine = make_machine(employee, infection_date)
 
-    log_dir = OUTPUT_DIR / make_log_folder_name(infection_date)
+    log_dir = OUTPUT_DIR / make_log_folder_name(machine)
     log_dir.mkdir(parents=True, exist_ok=True)
     write_password_file(log_dir, credentials)
+    write_user_information_file(log_dir, machine)
 
     print(f"Log creato: {log_dir}")
