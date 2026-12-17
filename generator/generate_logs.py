@@ -1,7 +1,11 @@
 from faker import Faker
 from pathlib import Path
+from urllib.parse import urlparse
+from datetime import timedelta
+import secrets
 import unicodedata
 import random
+
 
 COMPANY_DOMAIN = "acmecorp.example"
 
@@ -134,6 +138,22 @@ def make_machine(employee, infection_date):
     }
 
 
+def make_cookies(credentials, infection_date):
+    cookies = []
+    for cred in credentials:
+        domain = urlparse(cred["url"]).hostname
+        expires_date = infection_date + timedelta(days=random.randint(1, 30))
+        cookies.append({
+            "domain": f".{domain}",
+            "path": "/",
+            "secure": True,
+            "expires": int(expires_date.timestamp()),
+            "name": "session_id",
+            "value": secrets.token_hex(16),
+        })
+    return cookies
+
+
 def make_log_folder_name(machine):
     date_text = machine["infection_date"].strftime("%Y-%m-%dT%H_%M_%S")
     return f"{machine['country']}[{machine['hwid']}] [{date_text}]"
@@ -165,15 +185,28 @@ def write_user_information_file(log_dir, machine):
         f.write(f"Log Date: {log_date}\n")
 
 
+def write_cookies_file(log_dir, browser, cookies):
+    cookies_dir = log_dir / "Cookies"
+    cookies_dir.mkdir(parents=True, exist_ok=True)
+    cookies_file = cookies_dir / f"{browser} Network.txt"
+    with open(cookies_file, "w", encoding="utf-8") as f:
+        for cookie in cookies:
+            secure = "TRUE" if cookie["secure"] else "FALSE"
+            f.write(f"{cookie['domain']}\tTRUE\t{cookie['path']}\t{secure}\t{cookie['expires']}\t{cookie['name']}\t{cookie['value']}\n")
+
+
+
 if __name__ == "__main__":
     employee = make_employee()
     credentials = make_credentials(employee)
     infection_date = fake.date_time_between(start_date="-90d", end_date="now")
     machine = make_machine(employee, infection_date)
+    cookies = make_cookies(credentials, infection_date)
 
     log_dir = OUTPUT_DIR / make_log_folder_name(machine)
     log_dir.mkdir(parents=True, exist_ok=True)
     write_password_file(log_dir, credentials)
     write_user_information_file(log_dir, machine)
+    write_cookies_file(log_dir, credentials[0]["application"], cookies)
 
     print(f"Log creato: {log_dir}")
