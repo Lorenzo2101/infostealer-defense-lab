@@ -5,6 +5,7 @@ from datetime import timedelta
 import secrets
 import unicodedata
 import random
+import argparse
 
 
 COMPANY_DOMAIN = "acmecorp.example"
@@ -196,7 +197,7 @@ def write_cookies_file(log_dir, browser, cookies):
 
 
 
-if __name__ == "__main__":
+def generate_log():
     employee = make_employee()
     credentials = make_credentials(employee)
     infection_date = fake.date_time_between(start_date="-90d", end_date="now")
@@ -209,4 +210,20 @@ if __name__ == "__main__":
     write_user_information_file(log_dir, machine)
     write_cookies_file(log_dir, credentials[0]["application"], cookies)
 
-    print(f"Log creato: {log_dir}")
+    return log_dir
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="Generate synthetic infostealer logs.")
+    parser.add_argument("--count", type=int, default=1, help="number of logs to generate")
+    parser.add_argument("--seed", type=int, help="seed for reproducible results")
+    args = parser.parse_args()
+
+    if args.seed is not None:
+        random.seed(args.seed)
+        Faker.seed(args.seed)
+
+    for _ in range(args.count):
+        generate_log()
+
+    print(f"creati {args.count} log in {OUTPUT_DIR}")
