@@ -27,8 +27,10 @@ to revoke that session automatically: from detection to response.
 
 - [x] Lab environment: Ubuntu Server VM, SSH key-only access, static IP, LVM
 - [x] Docker and PostgreSQL (bound to localhost only)
-- [x] Generator: fake employees and stolen credentials
-- [ ] Generator: session cookies, system info, two stealer log formats
+- [x] Generator: fake employees and stolen credentials, with email and password reuse
+- [x] Generator: `Passwords.txt`, `UserInformation.txt`, session cookies (Netscape format)
+- [x] Generator: multiple logs from the command line, reproducible with `--seed` and `--reference-date`
+- [ ] Generator: private (non-employee) victims, second stealer log format
 - [ ] Exposure Monitor: parser, risk scoring, playbooks
 - [ ] Session Guard: demo app with MFA, cookie replay detection
 - [ ] Dashboard
@@ -48,7 +50,7 @@ docker compose up -d
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-python generator/generate_logs.py
+python generator/generate_logs.py --count 10 --seed 42
 ```
 
 ## Author
