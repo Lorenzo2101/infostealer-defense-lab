@@ -1,7 +1,7 @@
 from faker import Faker
 from pathlib import Path
 from urllib.parse import urlparse
-from datetime import timedelta
+from datetime import datetime, timedelta
 import secrets
 import unicodedata
 import random
@@ -197,10 +197,13 @@ def write_cookies_file(log_dir, browser, cookies):
 
 
 
-def generate_log():
+def generate_log(reference_date):
     employee = make_employee()
     credentials = make_credentials(employee)
-    infection_date = fake.date_time_between(start_date="-90d", end_date="now")
+    infection_date = fake.date_time_between(
+        start_date=reference_date - timedelta(days=90),
+        end_date=reference_date,
+    )
     machine = make_machine(employee, infection_date)
     cookies = make_cookies(credentials, infection_date)
 
@@ -217,13 +220,23 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Generate synthetic infostealer logs.")
     parser.add_argument("--count", type=int, default=1, help="number of logs to generate")
     parser.add_argument("--seed", type=int, help="seed for reproducible results")
+    parser.add_argument(
+        "--reference-date",
+        type=datetime.fromisoformat,
+        help="treat this date (YYYY-MM-DD) as today, for reproducible dates",
+    )
     args = parser.parse_args()
 
     if args.seed is not None:
         random.seed(args.seed)
         Faker.seed(args.seed)
 
+    if args.reference_date is not None:
+        reference_date = args.reference_date
+    else:
+        reference_date = datetime.now()
+
     for _ in range(args.count):
-        generate_log()
+        generate_log(reference_date)
 
     print(f"creati {args.count} log in {OUTPUT_DIR}")
